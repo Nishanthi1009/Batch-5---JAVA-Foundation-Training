@@ -1,0 +1,44 @@
+13. Hash Table with Chaining (PDF page 47)
+
+Implement put/get/remove with separate chaining. Update existing keys; resize when count ÷ buckets > 0.75, to 2×size+1, and rehash.
+
+CLASS HashTable
+    FUNCTION init(size)
+        buckets ‹- array of size empty lists
+        count ‹- 0
+    FUNCTION index(key)
+        RETURN key MOD LENGTH(buckets)
+    FUNCTION put(key, value)
+        i ‹- index(key)
+        FOR EACH pair IN buckets[i]
+            IF pair.key = key THEN
+                pair.value ‹- value
+                RETURN
+        APPEND (key, value) TO buckets[i]
+        count ‹- count + 1
+        IF count / LENGTH(buckets) > 0.75 THEN resize()
+    FUNCTION get(key)
+        i ‹- index(key)
+        FOR EACH pair IN buckets[i]
+            IF pair.key = key THEN RETURN pair.value
+        RETURN NULL
+    FUNCTION remove(key)
+        i ‹- index(key)
+        FOR EACH pair IN buckets[i]
+            IF pair.key = key THEN
+                REMOVE pair FROM buckets[i]
+                count ‹- count - 1
+                RETURN TRUE
+        RETURN FALSE
+    FUNCTION resize()
+        old ‹- buckets
+        buckets ‹- array of (2 * LENGTH(old) + 1) empty lists
+        FOR EACH chain IN old
+            FOR EACH pair IN chain
+                APPEND pair TO buckets[index(pair.key)]
+
+
+Dry run: Insert IDs 1012,1025,1033,1041,1056,1064,1078 into 7 buckets. Hashes key MOD 7: 1012 -> 4, 1025 -> 3, 1033 -> 4, 1041 -> 5, 1056 -> 6, 1064 -> 0, 1078 -> 0. At 7 items, load factor=7/7=1>0.75, resize once to 15 buckets and rehash. get(1033) returns
+Chitra; get(1099) returns NULL. put(1033,"Chitra K") updates existing key, count remains 7; get returns Chitra K. remove(1012) returns TRUE; next get(1012)=NULL; second remove(1012)=FALSE.
+
+

@@ -1,0 +1,74 @@
+17. Longest Attendance Streak (PDF page 56)
+
+Find each learner’s longest consecutive run of present days and its first/last day.
+
+FUNCTION longest_streak(days)
+    best ‹- 0, best_start ‹- 0
+    left ‹- 0
+    FOR right ‹- 0 TO LENGTH(days) - 1
+        IF days[right] = 0 THEN
+            left ‹- right + 1
+        ELSE IF right - left + 1 > best THEN
+            best ‹- right - left + 1
+            best_start ‹- left
+    IF best = 0 THEN RETURN 0
+    RETURN best, best_start + 1, best_start + best
+
+Dry run: Anu: longest 1-run is days 9–13 -> (5,9,13). Ravi: days 10–14 -> (5,10,14). Meena: days 6–12 -> (7,6,12). All absent: no 1-run -> 0
+
+
+18. Rolling Score Average (PDF page 58)
+
+Compute every 3-test rolling average, round to 1 decimal, and return where the best 3-test window starts.
+
+FUNCTION rolling_scores(tests, k)
+    IF k > LENGTH(tests) THEN RETURN empty list, NONE
+    averages ‹- empty list
+    window ‹- 0, best ‹- -1, best_start ‹- 0
+    FOR right ‹- 0 TO LENGTH(tests) - 1
+        window ‹- window + tests[right]
+        IF right >= k THEN
+            window ‹- window - tests[right - k]
+        IF right >= k - 1 THEN
+            APPEND ROUND(window / k, 1) TO averages
+            IF window > best THEN
+                best ‹- window
+                best_start ‹- right - k + 1
+    RETURN averages, best_start + 1
+
+
+Dry run: Scores [62,70,68,75,81,79,88,84], k=3. Window sums: 200, 213, 224, 235, 248, 251. Averages: 66.7, 71.0, 74.7, 78.3, 82.7, 83.7. Largest sum=251 is tests 6–8 (79,88,84), best start=6. k=8 gives one average 607/8=75.9. k larger than list gives empty list.
+
+
+19. At Most One Absence (PDF page 60)
+
+Find the longest contiguous day range containing at most one absence (0).
+
+FUNCTION longest_with_one_absence(days)
+    left ‹- 0
+    absences ‹- 0
+    best ‹- 0, best_start ‹ 0
+    FOR right ‹- 0 TO LENGTH(days) - 1
+        IF days[right] = 0 THEN absences ‹- absences + 1
+        WHILE absences > 1
+            IF days[left] = 0 THEN absences ‹ absences - 1
+            left ‹- left + 1
+        IF right - left + 1 > best THEN
+            best ‹- right - left + 1
+            best_start ‹- left
+    RETURN best, best_start + 1, best_start + best
+
+
+Dry run: 
+Anu: best valid window is days 4–13 (10 days; one absence at day 8). 
+Ravi: days 6–14 (9 days; one absence at day 9).
+Meena: days 1–12 (12 days; one absence at day 5). 
+All present: entire list is valid, so answer is the whole list. 
+The WHILE loop is essential when the window contains two or more absences
+
+
+
+
+
+
+
