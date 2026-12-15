@@ -1,0 +1,126 @@
+14. Build the Prerequisite Graph (PDF page 57)
+
+Build a directed adjacency list; provide add_course, add_prerequisite, in_degree and starting_courses.
+
+graph ‹- empty map
+FUNCTION add_course(c)
+    IF c NOT IN graph THEN graph[c] ‹ empty list
+FUNCTION add_prerequisite(before, after)
+    add_course(before)
+    add_course(after)
+    APPEND after TO graph[before]
+FUNCTION in_degree(c)
+    count ‹- 0
+    FOR EACH u IN graph
+        IF c IN graph[u] THEN count ‹ count + 1
+    RETURN count
+FUNCTION starting_courses()
+    result ‹- empty list
+    FOR EACH c IN graph
+        IF in_degree(c) = 0 THEN APPEND c TO result
+    RETURN result
+
+
+Dry run: Add the seven source edges. graph["Basics"] = [OOP, DS]. graph["Capstone"] = []. Incoming edges to Web are OOP -> Web and DB -> Web, so in_degree(Web)=2. Courses with no incoming edges are Basics and DB, so starting_courses()=[Basics, DB].
+
+
+15. Find a Valid Learning Path (PDF page 59)
+
+Return topological order using BFS (Kahn) and DFS; validate whether every edge points forward.
+
+
+FUNCTION learning_path_bfs(graph)
+    compute in_degree of every course
+    q ‹- all courses with in_degree 0
+    order ‹- empty list
+    WHILE q NOT EMPTY
+        u ‹- REMOVE_FIRST(q)
+        APPEND u TO order
+        FOR EACH v IN graph[u]
+            in_degree[v] ‹- in_degree[v] - 1
+            IF in_degree[v] = 0 THEN ADD v TO q
+    RETURN order
+FUNCTION visit(u)
+    ADD u TO visited
+    FOR EACH v IN graph[u]
+        IF v NOT IN visited THEN visit(v)
+    APPEND u TO finished
+FUNCTION learning_path_dfs(graph)
+    visited ‹- empty set, finished ‹ empty list
+    FOR EACH c IN graph
+        IF c NOT IN visited THEN visit(c)
+    RETURN REVERSE(finished)
+FUNCTION is_valid(order, graph)
+    pos ‹- map each course to its index in order
+    FOR EACH u IN graph
+        FOR EACH v IN graph[u]
+            IF pos[u] > pos[v] THEN RETURN FALSE
+    RETURN TRUE
+
+Dry run: BFS order from source = Basics, DB, OOP, DS, Web, Algo, Capstone. DFS order from source = DB, Basics, DS, Algo, OOP, Web, Capstone. Both are valid because each prerequisite appears before its dependent course. The invalid order beginning [OOP, Basics, …] fails because Basics -> OOP points backwards.
+
+
+
+
+16. Detect a Circular Prerequisite (PDF page 62)
+
+Add CapstonefiDS. Detect and report the cycle using DFS colours WHITE/GREY/BLACK; show Kahn’s result.
+
+
+FUNCTION find_cycle(graph)
+    colour ‹- every course mapped to WHITE
+    path ‹- empty list
+    FOR EACH c IN graph
+        IF colour[c] = WHITE THEN
+            loop ‹- visit(c)
+            IF loop != NULL THEN RETURN loop
+    RETURN NULL
+
+
+FUNCTION visit(u)
+    colour[u] ‹ GREY
+    APPEND u TO path
+    FOR EACH v IN graph[u]
+        IF colour[v] = GREY THEN
+            RETURN path from v to end + [v]
+        IF colour[v] = WHITE THEN
+            loop ‹- visit(v)
+            IF loop != NULL THEN RETURN loop
+    REMOVE_LAST(path)
+    colour[u] ‹- BLACK
+    RETURN NULL
+
+
+Dry run: Add Capstone -> DS to the original graph. DFS follows Capstone -> DS -> Algo; Algo already leads back to Capstone, which is GREY on the current path. Report cycle = Capstone -> DS -> Algo -> Capstone. Kahn’s algorithm can place only Basics, DB, OOP
+and Web (4 of 7); the remaining nodes are blocked. Without the added edge, find_cycle returns NULL
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
